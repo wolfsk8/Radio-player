@@ -1,0 +1,77 @@
+/* ============================================
+   RADIO PLAYER - Estilos del Deck
+   Controles de transporte, tiempo, progreso
+   ============================================ */
+
+/* --- Contenedor del deck --- */
+DeckWidget {
+    background-color: @bg_medium;
+    border: 1px solid @border;
+    border-radius: 10px;
+}
+
+/* --- Nombre del deck (DECK A / DECK B) --- */
+#deck_label {
+    color: @accent;
+    background: transparent;
+}
+
+/* --- Estado (REPRODUCIENDO, PAUSADO, etc.) --- */
+#state_label {
+    color: @text_dim;
+    background: transparent;
+}
+#state_label[state="playing"] {
+    color: @green;
+}
+#state_label[state="paused"] {
+    color: @orange;
+}
+
+/* --- Titulo del track --- */
+#title_label {
+    color: @text_bright;
+    background: transparent;
+}
+
+/* --- Tiempos --- */
+#time_elapsed {
+    color: @green;
+    background: transparent;
+}
+#time_separator, #time_total {
+    color: @text_dim;
+    background: transparent;
+}
+#time_remaining {
+    color: @orange;
+    background: transparent;
+}
+
+/* --- Botones de transporte --- */
+QPushButton[transport="true"] {
+    font-size: 16px;
+    min-width: 20px;
+    min-height: 25px;
+    border-radius: 8px;
+}
+QPushButton[transport="play"] {
+    background-color: @green_dark;
+    border-color: @green;
+}
+QPushButton[transport="play"]:hover {
+    background-color: @green;
+}
+QPushButton[transport="stop"] {
+    background-color: @bg_light;
+}
+QPushButton[transport="stop"]:hover {
+    background-color: @red_dark;
+}
+
+/* --- Label de volumen --- */
+#volume_label {
+    color: @text_dim;
+    background: transparent;
+    font-size: 11px;
+}

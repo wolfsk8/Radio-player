@@ -1,0 +1,61 @@
+/* ============================================
+   RADIO PLAYER - Estilos del Explorador
+   Navegacion de archivos, favoritos, botones deck
+   ============================================ */
+
+/* --- Titulo del explorador --- */
+#browser_title {
+    color: @accent;
+    background: transparent;
+}
+
+/* --- Lista de carpetas favoritas --- */
+#bookmark_list {
+    background-color: @bg_medium;
+    border: 1px solid @border;
+    border-radius: 6px;
+}
+#bookmark_list::item {
+    padding: 4px 8px;
+}
+#bookmark_list::item:selected {
+    background-color: @accent;
+}
+
+/* --- Ruta actual --- */
+#path_label {
+    color: @text_dim;
+    background: transparent;
+    font-size: 10px;
+    padding: 2px 4px;
+}
+
+/* --- Boton enviar a Deck A (verde) --- */
+#btn_to_deck_a {
+    background-color: @bg_light;
+    color: @green;
+    border: 1px solid @green_dark;
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-weight: bold;
+    font-size: 11px;
+}
+#btn_to_deck_a:hover {
+    background-color: @green_dark;
+    color: @text_bright;
+}
+
+/* --- Boton enviar a Deck B (azul) --- */
+#btn_to_deck_b {
+    background-color: @bg_light;
+    color: @accent;
+    border: 1px solid @accent_dark;
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-weight: bold;
+    font-size: 11px;
+}
+#btn_to_deck_b:hover {
+    background-color: @accent_dark;
+    color: @text_bright;
+}

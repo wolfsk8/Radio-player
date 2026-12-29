@@ -1,0 +1,231 @@
+/* ============================================
+   RADIO PLAYER - Tema Global
+   Estilos base que aplican a toda la aplicacion
+   ============================================ */
+
+/* --- Base --- */
+QMainWindow, QWidget {
+    background-color: @bg_dark;
+    color: @text;
+    font-family: 'Segoe UI', 'Noto Sans', sans-serif;
+    font-size: 13px;
+}
+
+/* --- Menu --- */
+QMenuBar {
+    background-color: @bg_medium;
+    color: @text;
+    border-bottom: 1px solid @border;
+    padding: 2px;
+}
+QMenuBar::item:selected {
+    background-color: @bg_hover;
+    border-radius: 4px;
+}
+QMenu {
+    background-color: @bg_light;
+    color: @text;
+    border: 1px solid @border;
+    border-radius: 6px;
+    padding: 4px;
+}
+QMenu::item:selected {
+    background-color: @accent;
+    border-radius: 4px;
+}
+
+/* --- Botones --- */
+QPushButton {
+    background-color: @bg_light;
+    color: @text;
+    border: 1px solid @border;
+    border-radius: 6px;
+    padding: 6px 14px;
+    min-height: 24px;
+}
+QPushButton:hover {
+    background-color: @bg_hover;
+    border-color: @border_light;
+}
+QPushButton:pressed {
+    background-color: @accent_dark;
+}
+QPushButton:checked {
+    background-color: @accent;
+    color: @text_bright;
+    border-color: @accent;
+}
+
+/* --- Sliders horizontales --- */
+QSlider::groove:horizontal {
+    background: @slider_groove;
+    height: 6px;
+    border-radius: 3px;
+}
+QSlider::handle:horizontal {
+    background: @slider_handle;
+    width: 14px;
+    height: 14px;
+    margin: -4px 0;
+    border-radius: 7px;
+}
+QSlider::handle:horizontal:hover {
+    background: @accent_hover;
+}
+QSlider::sub-page:horizontal {
+    background: @accent;
+    border-radius: 3px;
+}
+
+/* --- Sliders verticales --- */
+QSlider::groove:vertical {
+    background: @slider_groove;
+    width: 6px;
+    border-radius: 3px;
+}
+QSlider::handle:vertical {
+    background: @slider_handle;
+    width: 14px;
+    height: 14px;
+    margin: 0 -4px;
+    border-radius: 7px;
+}
+QSlider::handle:vertical:hover {
+    background: @accent_hover;
+}
+
+/* --- Labels --- */
+QLabel {
+    color: @text;
+    background: transparent;
+}
+
+/* --- Tablas, arboles y listas --- */
+QTableWidget, QTreeView, QListWidget {
+    background-color: @bg_medium;
+    color: @text;
+    border: 1px solid @border;
+    border-radius: 6px;
+    gridline-color: @border;
+    selection-background-color: @accent;
+    selection-color: @text_bright;
+    outline: none;
+}
+QTableWidget::item, QTreeView::item, QListWidget::item {
+    padding: 4px;
+}
+QTableWidget::item:hover, QTreeView::item:hover, QListWidget::item:hover {
+    background-color: @bg_hover;
+}
+QHeaderView::section {
+    background-color: @bg_light;
+    color: @text_dim;
+    border: none;
+    border-bottom: 1px solid @border;
+    padding: 6px;
+    font-weight: bold;
+    font-size: 11px;
+    text-transform: uppercase;
+}
+
+/* --- ScrollBars --- */
+QScrollBar:vertical {
+    background: @bg_dark;
+    width: 8px;
+    border-radius: 4px;
+}
+QScrollBar::handle:vertical {
+    background: @bg_hover;
+    border-radius: 4px;
+    min-height: 30px;
+}
+QScrollBar::handle:vertical:hover {
+    background: @border_light;
+}
+QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {
+    height: 0px;
+}
+QScrollBar:horizontal {
+    background: @bg_dark;
+    height: 8px;
+    border-radius: 4px;
+}
+QScrollBar::handle:horizontal {
+    background: @bg_hover;
+    border-radius: 4px;
+    min-width: 30px;
+}
+
+/* --- Splitter --- */
+QSplitter::handle {
+    background-color: @border;
+}
+QSplitter::handle:horizontal {
+    width: 2px;
+}
+QSplitter::handle:vertical {
+    height: 2px;
+}
+
+/* --- GroupBox --- */
+QGroupBox {
+    border: 1px solid @border;
+    border-radius: 8px;
+    margin-top: 12px;
+    padding-top: 16px;
+    font-weight: bold;
+}
+QGroupBox::title {
+    subcontrol-origin: margin;
+    left: 12px;
+    padding: 0 6px;
+    color: @text_dim;
+}
+
+/* --- LineEdit --- */
+QLineEdit {
+    background-color: @bg_medium;
+    color: @text;
+    border: 1px solid @border;
+    border-radius: 6px;
+    padding: 6px 10px;
+}
+QLineEdit:focus {
+    border-color: @accent;
+}
+
+/* --- StatusBar --- */
+QStatusBar {
+    background-color: @bg_medium;
+    color: @text_dim;
+    border-top: 1px solid @border;
+}
+
+/* --- ToolTip --- */
+QToolTip {
+    background-color: @bg_light;
+    color: @text;
+    border: 1px solid @border;
+    border-radius: 4px;
+    padding: 4px 8px;
+}
+
+/* --- ComboBox (usado en mixer) --- */
+QComboBox {
+    background-color: @bg_light;
+    color: @text;
+    border: 1px solid @border;
+    border-radius: 4px;
+    padding: 4px 8px;
+    font-size: 11px;
+}
+QComboBox::drop-down {
+    border: none;
+    width: 20px;
+}
+QComboBox QAbstractItemView {
+    background-color: @bg_light;
+    color: @text;
+    selection-background-color: @accent;
+    border: 1px solid @border;
+}

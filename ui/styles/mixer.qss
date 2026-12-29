@@ -1,0 +1,83 @@
+/* ============================================
+   RADIO PLAYER - Estilos del Mixer
+   Panel expandible, canales, selector de dispositivo
+   ============================================ */
+
+/* --- Boton toggle del mixer --- */
+#mixer_toggle {
+    background-color: @bg_light;
+    color: @text_dim;
+    border: 1px solid @border;
+    border-radius: 4px;
+    text-align: center;
+}
+#mixer_toggle:hover {
+    background-color: @bg_hover;
+    color: @text_bright;
+}
+
+/* --- Panel expandible del mixer --- */
+#mixer_panel {
+    background-color: @bg_medium;
+    border: 1px solid @border;
+    border-radius: 8px;
+}
+
+/* --- Nombre del canal (MASTER, DECK A, DECK B) --- */
+.channel_name {
+    background: transparent;
+}
+#channel_master .channel_name {
+    color: @text_bright;
+}
+#channel_deck_a .channel_name {
+    color: @green;
+}
+#channel_deck_b .channel_name {
+    color: @accent;
+}
+
+/* --- Valor de volumen del canal --- */
+.channel_value {
+    color: @text_bright;
+    background: transparent;
+}
+
+/* --- Boton mute --- */
+#btn_mute {
+    background-color: @bg_light;
+    color: @text_dim;
+    border: 1px solid @border;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: bold;
+}
+#btn_mute:checked {
+    background-color: @red;
+    color: @text_bright;
+    border-color: @red;
+}
+
+/* --- Separadores del mixer --- */
+#mixer_separator {
+    color: @border;
+}
+
+/* --- Panel de dispositivos --- */
+#device_panel {
+    background: transparent;
+}
+#device_title {
+    color: @text_dim;
+    background: transparent;
+}
+#device_label_a {
+    color: @green;
+    background: transparent;
+    font-size: 10px;
+}
+#device_label_b {
+    color: @accent;
+    background: transparent;
+    font-size: 10px;
+}

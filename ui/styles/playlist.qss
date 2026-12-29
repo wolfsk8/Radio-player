@@ -1,0 +1,50 @@
+/* ============================================
+   RADIO PLAYER - Estilos de la Playlist
+   Tabla de tracks, panel de tiempos, controles
+   ============================================ */
+
+/* --- Titulo de la playlist --- */
+#playlist_title {
+    color: @text_dim;
+    background: transparent;
+}
+
+/* --- Tabla con filas alternas --- */
+#playlist_table {
+    alternate-background-color: @bg_light;
+}
+
+#playlist_table::item {
+    padding: 2px 1px;
+}
+
+/* --- Panel de informacion de tiempos --- */
+#time_panel {
+    background-color: @bg_medium;
+    border: 1px solid @border;
+    border-radius: 6px;
+    padding: 4px;
+}
+
+/* --- Labels de info (Tracks:, Total:, Rest:) --- */
+.info_label {
+    color: @text_dim;
+    background: transparent;
+    font-size: 10px;
+}
+
+/* --- Valores (numeros de tiempo) --- */
+.value_label {
+    color: @text_bright;
+    background: transparent;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+/* --- Hora de finalizacion (verde, resaltado) --- */
+#end_time_label {
+    color: @green;
+    background: transparent;
+    font-weight: bold;
+    font-size: 12px;
+}
