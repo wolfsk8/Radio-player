@@ -249,16 +249,18 @@ class MixerWidget(QWidget):
 
     def monitor_play(self, file_path: str):
         """Reproduce un archivo en el monitor para pre-escucha."""
-        dev_id = self.combo_device_monitor.currentData()
-        if dev_id:
-            self.monitor_engine.set_audio_output(dev_id)
         self.monitor_engine.stop()
         if self.monitor_engine.load(file_path):
             self.monitor_engine.play()
             self.monitor_track_label.setText(Path(file_path).stem)
-            # Re-aplicar volumen del slider (VLC resetea al reproducir)
+            # Re-aplicar dispositivo y volumen DESPUÉS de play (VLC los ignora si van antes)
+            dev_id = self.combo_device_monitor.currentData()
             vol = self.monitor_strip.get_value()
-            QTimer.singleShot(150, lambda: self.monitor_engine.set_volume(vol))
+            def _apply():
+                if dev_id:
+                    self.monitor_engine.set_audio_output(dev_id)
+                self.monitor_engine.set_volume(vol)
+            QTimer.singleShot(150, _apply)
 
     def monitor_stop(self):
         """Detiene el monitor."""

@@ -181,14 +181,14 @@ class MainWindow(QMainWindow):
         self.deck_a.load_track(path, auto_play=auto_play)
         self._apply_mixer_volume('a')
         if auto_play:
-            QTimer.singleShot(200, lambda: self._apply_mixer_volume('a'))
+            QTimer.singleShot(200, lambda: self._apply_device_and_volume('a'))
         self.status.showMessage(f"Deck A: {Path(path).stem}")
 
     def _load_track_b(self, path: str, auto_play: bool):
         self.deck_b.load_track(path, auto_play=auto_play)
         self._apply_mixer_volume('b')
         if auto_play:
-            QTimer.singleShot(200, lambda: self._apply_mixer_volume('b'))
+            QTimer.singleShot(200, lambda: self._apply_device_and_volume('b'))
         self.status.showMessage(f"Deck B: {Path(path).stem}")
 
     def _on_track_end_a(self):
@@ -241,6 +241,18 @@ class MainWindow(QMainWindow):
         else:
             vol = int(self.mixer.deck_b_strip.get_value() * master)
             self.deck_b.engine.set_volume(min(vol, 100))
+
+    def _apply_device_and_volume(self, deck: str):
+        """Re-aplica dispositivo y volumen después de play (VLC los resetea)."""
+        if deck == 'a':
+            dev_id = self.mixer.combo_device_a.currentData()
+            if dev_id:
+                self.deck_a.engine.set_audio_output(dev_id)
+        else:
+            dev_id = self.mixer.combo_device_b.currentData()
+            if dev_id:
+                self.deck_b.engine.set_audio_output(dev_id)
+        self._apply_mixer_volume(deck)
 
     def _change_monitor_device(self):
         dev_id = self.mixer.combo_device_monitor.currentData()
