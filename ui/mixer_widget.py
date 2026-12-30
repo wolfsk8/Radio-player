@@ -253,7 +253,7 @@ class MixerWidget(QWidget):
         if self.monitor_engine.load(file_path):
             self.monitor_engine.play()
             self.monitor_track_label.setText(Path(file_path).stem)
-            # Re-aplicar dispositivo y volumen DESPUÉS de play (VLC los ignora si van antes)
+            # Re-aplicar dispositivo y volumen DESPUÉS de play (VLC los ignora antes)
             dev_id = self.combo_device_monitor.currentData()
             vol = self.monitor_strip.get_value()
             def _apply():

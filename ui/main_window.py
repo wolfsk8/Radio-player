@@ -131,9 +131,9 @@ class MainWindow(QMainWindow):
         self.deck_a.track_ended.connect(self._on_track_end_a)
         self.deck_b.track_ended.connect(self._on_track_end_b)
 
-        # Deck playback_started -> re-aplicar volumen del mixer
-        self.deck_a.playback_started.connect(lambda: self._apply_mixer_volume('a'))
-        self.deck_b.playback_started.connect(lambda: self._apply_mixer_volume('b'))
+        # Deck playback_started -> re-aplicar dispositivo y volumen
+        self.deck_a.playback_started.connect(lambda: self._apply_device_and_volume('a'))
+        self.deck_b.playback_started.connect(lambda: self._apply_device_and_volume('b'))
 
         # Deck request_next -> cargar siguiente sin reproducir
         self.deck_a.request_next.connect(
@@ -243,7 +243,7 @@ class MainWindow(QMainWindow):
             self.deck_b.engine.set_volume(min(vol, 100))
 
     def _apply_device_and_volume(self, deck: str):
-        """Re-aplica dispositivo y volumen después de play (VLC los resetea)."""
+        """Re-aplica dispositivo y volumen después de play (VLC los ignora antes)."""
         if deck == 'a':
             dev_id = self.mixer.combo_device_a.currentData()
             if dev_id:
