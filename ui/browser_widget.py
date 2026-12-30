@@ -55,6 +55,12 @@ class BrowserWidget(QWidget):
         header.addWidget(title)
         header.addStretch()
 
+        # Boton retroceder un nivel
+        self.btn_back = QPushButton("\u25C0 Atrás")
+        self.btn_back.setToolTip("Subir un nivel de carpeta")
+        self.btn_back.clicked.connect(self._go_up)
+        header.addWidget(self.btn_back)
+
         # Boton agregar carpeta favorita
         self.btn_add_folder = QPushButton("+ Carpeta")
         self.btn_add_folder.setToolTip("Agregar carpeta favorita")
@@ -102,7 +108,7 @@ class BrowserWidget(QWidget):
         # Mostrar solo nombre y tamano
         self.tree_view.hideColumn(2)  # Tipo
         self.tree_view.hideColumn(3)  # Fecha
-        self.tree_view.setColumnWidth(0, 250)
+        self.tree_view.setColumnWidth(0, 350)
         self.tree_view.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
         self.tree_view.doubleClicked.connect(self._on_file_double_click)
         splitter.addWidget(self.tree_view)
@@ -111,9 +117,13 @@ class BrowserWidget(QWidget):
         splitter.setSizes([400, 400])
         layout.addWidget(splitter)
 
-        # Ruta actual
+        # Ruta actual (con elipsis para no expandir el ancho)
         self.path_label = QLabel(str(Path.home()))
         self.path_label.setObjectName("path_label")
+        self.path_label.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+        self.path_label.setWordWrap(False)
+        from PyQt6.QtWidgets import QSizePolicy
+        self.path_label.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Fixed)
         layout.addWidget(self.path_label)
 
     def _add_bookmark(self):
@@ -178,6 +188,19 @@ class BrowserWidget(QWidget):
                 self.bookmarks = json.load(f)
         except (FileNotFoundError, json.JSONDecodeError):
             self.bookmarks = []
+
+    def _go_up(self):
+        """Retrocede un nivel en el explorador."""
+        current = self.tree_view.rootIndex()
+        parent = current.parent()
+        if parent.isValid():
+            self.tree_view.setRootIndex(parent)
+            self.path_label.setText(self.fs_model.filePath(parent))
+        else:
+            # Ir a la raiz del sistema
+            root_path = str(Path.home())
+            self.tree_view.setRootIndex(self.fs_model.index(root_path))
+            self.path_label.setText(root_path)
 
     def _save_bookmarks(self):
         os.makedirs(os.path.dirname(BOOKMARKS_FILE), exist_ok=True)

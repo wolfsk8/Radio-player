@@ -91,7 +91,7 @@ class MainWindow(QMainWindow):
         self.browser = BrowserWidget()
         main_splitter.addWidget(self.browser)
 
-        main_splitter.setSizes([800, 300])
+        main_splitter.setSizes([1200, 100])
 
         main_layout.addWidget(main_splitter, stretch=1)
 

@@ -207,7 +207,8 @@ class PlaylistWidget(QWidget):
         self.table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
         self.table.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
         self.table.verticalHeader().setVisible(False)
-        self.table.verticalHeader().setDefaultSectionSize(22)
+        self.table.verticalHeader().setDefaultSectionSize(18)
+        self.table.setFont(QFont("Segoe UI", 8))
         self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
         self.table.doubleClicked.connect(self._on_double_click)
         self.table.setShowGrid(False)
@@ -257,6 +258,11 @@ class PlaylistWidget(QWidget):
 
         # Controles de playlist
         controls = QHBoxLayout()
+
+        self.btn_load_deck = QPushButton("\u25B6 Cargar")
+        self.btn_load_deck.setToolTip("Cargar track seleccionado al deck")
+        self.btn_load_deck.clicked.connect(self._on_load_to_deck)
+        controls.addWidget(self.btn_load_deck)
 
         self.btn_remove = QPushButton("Quitar")
         self.btn_remove.setToolTip("Quitar track seleccionado")
@@ -361,12 +367,16 @@ class PlaylistWidget(QWidget):
 
     def _on_enter_key(self):
         """Enter para cargar y reproducir en el deck."""
+        self._on_load_to_deck()
+
+    def _on_load_to_deck(self):
+        """Carga el track seleccionado al deck SIN reproducir."""
         row = self.table.currentRow()
         if 0 <= row < len(self.playlist.tracks):
             self.playlist.current_index = row
             track = self.playlist.tracks[row]
             self._refresh_table()
-            self.track_selected.emit(track.path, True)
+            self.track_selected.emit(track.path, False)
 
     def get_next_track(self) -> str | None:
         """Obtiene la ruta del siguiente track (avanza el indice)."""
