@@ -1,0 +1,87 @@
+name: Build Radio Player (Windows)
+
+on:
+  # Se ejecuta al hacer push a main o al crear un tag
+  push:
+    branches: [main]
+    tags: ["v*"]
+  # Se puede ejecutar manualmente desde GitHub
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout codigo
+        uses: actions/checkout@v4
+
+      - name: Instalar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Instalar dependencias Python
+        run: |
+          pip install pyinstaller PyQt6 python-vlc mutagen
+
+      - name: Descargar e instalar VLC
+        run: |
+          Invoke-WebRequest -Uri "https://get.videolan.org/vlc/3.0.21/win64/vlc-3.0.21-win64.exe" -OutFile "vlc-installer.exe"
+          Start-Process -FilePath "vlc-installer.exe" -Args "/S" -Wait
+          if (Test-Path "C:\Program Files\VideoLAN\VLC\libvlc.dll") {
+            Write-Host "VLC instalado correctamente"
+          } else {
+            Write-Host "ERROR: VLC no se instalo"
+            exit 1
+          }
+        shell: pwsh
+
+      - name: Compilar con PyInstaller
+        run: |
+          pyinstaller radio_player.spec --noconfirm
+
+      - name: Verificar compilacion
+        run: |
+          if (Test-Path "dist\RadioPlayer\RadioPlayer.exe") {
+            Write-Host "Compilacion exitosa"
+          } else {
+            Write-Host "ERROR: No se genero el ejecutable"
+            exit 1
+          }
+        shell: pwsh
+
+      - name: Subir artifact (descargable desde Actions)
+        uses: actions/upload-artifact@v4
+        with:
+          name: RadioPlayer-Windows
+          path: dist/RadioPlayer/
+          retention-days: 30
+
+  # Crear instalador solo cuando es un release (tag v*)
+  installer:
+    needs: build
+    runs-on: windows-latest
+    if: startsWith(github.ref, 'refs/tags/v')
+
+    steps:
+      - name: Checkout codigo
+        uses: actions/checkout@v4
+
+      - name: Descargar artifact compilado
+        uses: actions/download-artifact@v4
+        with:
+          name: RadioPlayer-Windows
+          path: dist/RadioPlayer/
+
+      - name: Compilar instalador con Inno Setup
+        run: |
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer.iss
+        shell: pwsh
+
+      - name: Subir instalador a Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: installer_output/RadioPlayer_v*_Setup.exe
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
