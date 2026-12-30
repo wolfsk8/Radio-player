@@ -13,12 +13,18 @@ from core.playlist import AUDIO_EXTENSIONS
 from pathlib import Path
 import json
 import os
+import sys
 
 
-BOOKMARKS_FILE = os.path.join(
-    os.path.dirname(os.path.dirname(__file__)),
-    "data", "bookmarks.json"
-)
+def _get_data_dir():
+    """Carpeta de datos persistente (sobrevive actualizaciones)."""
+    if sys.platform == 'win32':
+        base = os.environ.get('APPDATA', os.path.expanduser('~'))
+    else:
+        base = os.path.expanduser('~/.config')
+    return os.path.join(base, 'RadioPlayer')
+
+BOOKMARKS_FILE = os.path.join(_get_data_dir(), "bookmarks.json")
 
 
 class BrowserWidget(QWidget):
