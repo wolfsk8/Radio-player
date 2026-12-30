@@ -5,7 +5,7 @@ from PyQt6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel,
     QPushButton, QSlider, QComboBox, QFrame
 )
-from PyQt6.QtCore import Qt, pyqtSignal
+from PyQt6.QtCore import Qt, pyqtSignal, QTimer
 from PyQt6.QtGui import QFont
 from core.audio_engine import AudioEngine
 from pathlib import Path
@@ -178,6 +178,12 @@ class MixerWidget(QWidget):
         sep3.setFrameShape(QFrame.Shape.VLine)
         panel_layout.addWidget(sep3)
 
+        # Canal MONITOR (volumen independiente del master)
+        self.monitor_strip = ChannelStrip("MON", "channel_monitor")
+        self.monitor_strip.set_value(100)
+        self.monitor_strip.volume_changed.connect(self._on_monitor_volume)
+        panel_layout.addWidget(self.monitor_strip)
+
         # Monitor
         monitor_panel = QWidget()
         monitor_panel.setObjectName("monitor_panel")
@@ -243,7 +249,6 @@ class MixerWidget(QWidget):
 
     def monitor_play(self, file_path: str):
         """Reproduce un archivo en el monitor para pre-escucha."""
-        # Aplicar dispositivo seleccionado
         dev_id = self.combo_device_monitor.currentData()
         if dev_id:
             self.monitor_engine.set_audio_output(dev_id)
@@ -251,11 +256,18 @@ class MixerWidget(QWidget):
         if self.monitor_engine.load(file_path):
             self.monitor_engine.play()
             self.monitor_track_label.setText(Path(file_path).stem)
+            # Re-aplicar volumen del slider (VLC resetea al reproducir)
+            vol = self.monitor_strip.get_value()
+            QTimer.singleShot(150, lambda: self.monitor_engine.set_volume(vol))
 
     def monitor_stop(self):
         """Detiene el monitor."""
         self.monitor_engine.stop()
         self.monitor_track_label.setText("Sin audio")
+
+    def _on_monitor_volume(self, value: int):
+        """Ajusta el volumen del monitor (independiente del master)."""
+        self.monitor_engine.set_volume(value)
 
     def cleanup_monitor(self):
         """Libera recursos del monitor."""

@@ -37,10 +37,19 @@ class MainWindow(QMainWindow):
         main_layout.setContentsMargins(6, 6, 6, 6)
         main_layout.setSpacing(4)
 
-        # Zona principal: Decks + Browser
-        top_splitter = QSplitter(Qt.Orientation.Horizontal)
+        # Splitter principal: (Decks+Mixer) | Explorador
+        main_splitter = QSplitter(Qt.Orientation.Horizontal)
 
-        # Columna izquierda: Deck A + Playlist A
+        # Panel izquierdo: Decks + Playlists + Mixer
+        left_container = QWidget()
+        left_container_layout = QVBoxLayout(left_container)
+        left_container_layout.setContentsMargins(0, 0, 0, 0)
+        left_container_layout.setSpacing(4)
+
+        # Splitter para Deck A | Deck B
+        decks_splitter = QSplitter(Qt.Orientation.Horizontal)
+
+        # Columna Deck A + Playlist A
         left_panel = QWidget()
         left_layout = QVBoxLayout(left_panel)
         left_layout.setContentsMargins(0, 0, 0, 0)
@@ -52,9 +61,9 @@ class MainWindow(QMainWindow):
         self.playlist_a = PlaylistWidget("Playlist A")
         left_layout.addWidget(self.playlist_a)
 
-        top_splitter.addWidget(left_panel)
+        decks_splitter.addWidget(left_panel)
 
-        # Columna central: Deck B + Playlist B
+        # Columna Deck B + Playlist B
         center_panel = QWidget()
         center_layout = QVBoxLayout(center_panel)
         center_layout.setContentsMargins(0, 0, 0, 0)
@@ -66,20 +75,25 @@ class MainWindow(QMainWindow):
         self.playlist_b = PlaylistWidget("Playlist B")
         center_layout.addWidget(self.playlist_b)
 
-        top_splitter.addWidget(center_panel)
+        decks_splitter.addWidget(center_panel)
 
-        # Columna derecha: Explorador
-        self.browser = BrowserWidget()
-        top_splitter.addWidget(self.browser)
+        decks_splitter.setSizes([400, 400])
 
-        # Proporciones
-        top_splitter.setSizes([400, 400, 300])
+        left_container_layout.addWidget(decks_splitter, stretch=1)
 
-        main_layout.addWidget(top_splitter, stretch=1)
-
-        # Mixer (expandible, abajo)
+        # Mixer (expandible, debajo de los decks, no del explorador)
         self.mixer = MixerWidget()
-        main_layout.addWidget(self.mixer)
+        left_container_layout.addWidget(self.mixer)
+
+        main_splitter.addWidget(left_container)
+
+        # Columna derecha: Explorador (altura completa)
+        self.browser = BrowserWidget()
+        main_splitter.addWidget(self.browser)
+
+        main_splitter.setSizes([800, 300])
+
+        main_layout.addWidget(main_splitter, stretch=1)
 
         # Menu bar (despues de crear todos los widgets)
         self._build_menu()
@@ -263,6 +277,7 @@ class MainWindow(QMainWindow):
         settings.setValue("device/deck_a_name", self.mixer.combo_device_a.currentText())
         settings.setValue("device/deck_b_name", self.mixer.combo_device_b.currentText())
         settings.setValue("device/monitor_name", self.mixer.combo_device_monitor.currentText())
+        settings.setValue("mixer/monitor", self.mixer.monitor_strip.get_value())
         
         self.deck_a.cleanup()
         self.deck_b.cleanup()
@@ -323,6 +338,13 @@ class MainWindow(QMainWindow):
         dev_mon = self.mixer.combo_device_monitor.currentData()
         if dev_mon:
             self.mixer.monitor_engine.set_audio_output(dev_mon)
+
+        # Restaurar volumen del monitor
+        mon_vol = settings.value("mixer/monitor", 100, type=int)
+        self.mixer.monitor_strip.slider.blockSignals(True)
+        self.mixer.monitor_strip.set_value(mon_vol)
+        self.mixer.monitor_strip.slider.blockSignals(False)
+        self.mixer.monitor_engine.set_volume(mon_vol)
         
         # Aplicar el dispositivo seleccionado a VLC
         dev_a = self.mixer.combo_device_a.currentData()

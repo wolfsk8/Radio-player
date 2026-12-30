@@ -210,13 +210,14 @@ class PlaylistWidget(QWidget):
         self.table.verticalHeader().setDefaultSectionSize(22)
         self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
         self.table.doubleClicked.connect(self._on_double_click)
-        self.table.activated.connect(lambda idx: None)  # prevenir doble disparo
         self.table.setShowGrid(False)
         self.table.setAlternatingRowColors(True)
         # Enter key para cargar al deck
         from PyQt6.QtGui import QShortcut, QKeySequence
         shortcut = QShortcut(QKeySequence(Qt.Key.Key_Return), self.table)
         shortcut.activated.connect(self._on_enter_key)
+        shortcut_numpad = QShortcut(QKeySequence(Qt.Key.Key_Enter), self.table)
+        shortcut_numpad.activated.connect(self._on_enter_key)
 
         # Conectar senales de la tabla
         self.table.row_moved.connect(self._on_row_moved)
