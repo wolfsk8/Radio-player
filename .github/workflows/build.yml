@@ -25,10 +25,17 @@ jobs:
         run: |
           pip install pyinstaller PyQt6 python-vlc mutagen
 
-      - name: Descargar e instalar VLC
+      - name: Descargar VLC (portable zip)
         run: |
-          Invoke-WebRequest -Uri "https://get.videolan.org/vlc/3.0.21/win64/vlc-3.0.21-win64.exe" -OutFile "vlc-installer.exe"
-          Start-Process -FilePath "vlc-installer.exe" -Args "/S" -Wait
+          $vlcUrl = "https://download.videolan.org/pub/videolan/vlc/3.0.21/win64/vlc-3.0.21-win64.zip"
+          Write-Host "Descargando VLC desde $vlcUrl ..."
+          Invoke-WebRequest -Uri $vlcUrl -OutFile "vlc.zip" -MaximumRetryCount 3
+          Write-Host "Extrayendo VLC..."
+          Expand-Archive -Path "vlc.zip" -DestinationPath "vlc-temp"
+          # Mover contenido a la ruta que espera el .spec
+          $vlcDir = Get-ChildItem "vlc-temp" -Directory | Select-Object -First 1
+          New-Item -ItemType Directory -Path "C:\Program Files\VideoLAN\VLC" -Force | Out-Null
+          Copy-Item -Path "$($vlcDir.FullName)\*" -Destination "C:\Program Files\VideoLAN\VLC" -Recurse -Force
           if (Test-Path "C:\Program Files\VideoLAN\VLC\libvlc.dll") {
             Write-Host "VLC instalado correctamente"
           } else {
