@@ -51,7 +51,7 @@ class BrowserWidget(QWidget):
         header = QHBoxLayout()
         title = QLabel("EXPLORADOR")
         title.setObjectName("browser_title")
-        title.setFont(QFont("Segoe UI", 10, QFont.Weight.Bold))
+        title.setFont(QFont("Segoe UI", 8, QFont.Weight.Bold))
         header.addWidget(title)
         header.addStretch()
 
@@ -103,6 +103,7 @@ class BrowserWidget(QWidget):
 
         self.tree_view = QTreeView()
         self.tree_view.setModel(self.fs_model)
+        self.tree_view.setFont(QFont("Segoe UI", 8))
         self.tree_view.setRootIndex(self.fs_model.index(str(Path.home())))
         self.tree_view.setDragEnabled(True)
         # Mostrar solo nombre y tamano

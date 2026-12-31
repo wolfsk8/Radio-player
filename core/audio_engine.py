@@ -2,6 +2,7 @@
 """Motor de audio basado en VLC para reproduccion de archivos."""
 
 import vlc
+import sys
 from pathlib import Path
 from mutagen import File as MutagenFile
 
@@ -10,11 +11,13 @@ class AudioEngine:
     """Controla la reproduccion de un archivo de audio usando VLC."""
 
     def __init__(self):
-        self.instance = vlc.Instance('--no-xlib', '--quiet')
+        args = ['--no-xlib', '--quiet']
+        if sys.platform == 'win32':
+            args.append('--aout=directsound')
+        elif sys.platform == 'linux':
+            args.append('--aout=pulse')
+        self.instance = vlc.Instance(*args)
         self.player = self.instance.media_player_new()
-        self.current_path = None
-        self.current_duration_ms = 0
-        self._on_end_callback = None
 
         # Evento cuando termina el track
         events = self.player.event_manager()
@@ -114,7 +117,10 @@ class AudioEngine:
     def set_audio_output(self, device_id: str):
         """Cambia el dispositivo de salida de audio."""
         if device_id:
-            self.player.audio_output_device_set(None, device_id)
+            if sys.platform == 'win32':
+                self.player.audio_output_device_set('directsound', device_id)
+            else:
+                self.player.audio_output_device_set(None, device_id)
 
     def get_audio_devices(self) -> list:
         """Lista dispositivos de salida disponibles."""

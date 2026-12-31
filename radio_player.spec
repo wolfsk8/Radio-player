@@ -43,6 +43,22 @@ if os.path.exists(plugins_dir):
             rel = os.path.relpath(root, VLC_PATH)
             vlc_plugins.append((full, rel))
 
+# Recolectar datos de sounddevice (PortAudio)
+sd_data = []
+try:
+    import sounddevice
+    sd_path = os.path.dirname(sounddevice.__file__)
+    # Buscar el binario de PortAudio dentro del paquete
+    for f in os.listdir(sd_path):
+        if f.endswith(('.dll', '.so', '.dylib')) or f == '_sounddevice_data':
+            full = os.path.join(sd_path, f)
+            if os.path.isdir(full):
+                sd_data.append((full, f))
+            else:
+                sd_data.append((full, '.'))
+except ImportError:
+    pass
+
 a = Analysis(
     ["main.py"],
     pathex=[],
@@ -50,7 +66,7 @@ a = Analysis(
     datas=[
         ("ui/styles/*.qss", "ui/styles"),
         ("version.py", "."),
-    ],
+    ] + sd_data,
     hiddenimports=[
         "vlc",
         "mutagen",
@@ -60,6 +76,9 @@ a = Analysis(
         "mutagen.wavpack",
         "mutagen.aac",
         "mutagen.mp4",
+        "sounddevice",
+        "soundfile",
+        "_sounddevice_data",
     ],
     hookspath=[],
     hooksconfig={},

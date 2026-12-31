@@ -8,6 +8,8 @@ from PyQt6.QtWidgets import (
 from PyQt6.QtCore import Qt, pyqtSignal, QTimer
 from PyQt6.QtGui import QFont
 from core.audio_engine import AudioEngine
+from core.record_engine import RecordEngine
+from ui.vu_meter import VUMeter
 from pathlib import Path
 
 
@@ -216,6 +218,68 @@ class MixerWidget(QWidget):
         monitor_layout.addStretch()
         panel_layout.addWidget(monitor_panel)
 
+        # ===== SECCIÓN GRABACIÓN =====
+        sep4 = QFrame()
+        sep4.setObjectName("mixer_separator")
+        sep4.setFrameShape(QFrame.Shape.VLine)
+        panel_layout.addWidget(sep4)
+
+        # VU Meter
+        self.vu_meter = VUMeter()
+        panel_layout.addWidget(self.vu_meter)
+
+        # Canal REC (ganancia de entrada)
+        self.rec_strip = ChannelStrip("REC", "channel_rec")
+        self.rec_strip.set_value(80)
+        self.rec_strip.volume_changed.connect(self._on_rec_gain)
+        panel_layout.addWidget(self.rec_strip)
+
+        # Panel de controles de grabación
+        rec_panel = QWidget()
+        rec_panel.setObjectName("rec_panel")
+        rec_layout = QVBoxLayout(rec_panel)
+        rec_layout.setContentsMargins(0, 0, 0, 0)
+        rec_layout.setSpacing(6)
+
+        rec_title = QLabel("GRABACIÓN")
+        rec_title.setFont(QFont("Segoe UI", 9, QFont.Weight.Bold))
+        rec_layout.addWidget(rec_title)
+
+        # Combo dispositivo de entrada
+        lbl_rec_dev = QLabel("Entrada:")
+        lbl_rec_dev.setFont(QFont("Segoe UI", 8))
+        rec_layout.addWidget(lbl_rec_dev)
+        self.combo_device_rec = QComboBox()
+        self.combo_device_rec.setMinimumWidth(200)
+        self.combo_device_rec.currentIndexChanged.connect(self._on_rec_device_changed)
+        rec_layout.addWidget(self.combo_device_rec)
+
+        # Botón REC (redondo, parpadea rojo)
+        self.btn_rec = QPushButton("⏺")
+        self.btn_rec.setObjectName("btn_rec")
+        self.btn_rec.setFixedSize(40, 40)
+        self.btn_rec.setFont(QFont("Segoe UI", 16))
+        self.btn_rec.setToolTip("Iniciar / Detener grabación")
+        self.btn_rec.setCheckable(True)
+        self.btn_rec.clicked.connect(self._on_rec_toggle)
+        rec_layout.addWidget(self.btn_rec, alignment=Qt.AlignmentFlag.AlignCenter)
+
+        # Label de tiempo grabando
+        self.rec_time_label = QLabel("00:00:00")
+        self.rec_time_label.setFont(QFont("Consolas", 10, QFont.Weight.Bold))
+        self.rec_time_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        rec_layout.addWidget(self.rec_time_label)
+
+        # Label del archivo
+        self.rec_file_label = QLabel("")
+        self.rec_file_label.setFont(QFont("Segoe UI", 7))
+        self.rec_file_label.setWordWrap(True)
+        self.rec_file_label.setMaximumWidth(200)
+        rec_layout.addWidget(self.rec_file_label)
+
+        rec_layout.addStretch()
+        panel_layout.addWidget(rec_panel)
+
         panel_layout.addStretch()
 
         self.panel.setVisible(False)
@@ -224,6 +288,21 @@ class MixerWidget(QWidget):
         # Motor de audio del monitor (independiente)
         self.monitor_engine = AudioEngine()
         self.monitor_engine.set_volume(100)
+
+        # Motor de grabación (independiente)
+        self.record_engine = RecordEngine()
+
+        # Timer para actualizar VU meter y tiempo de grabación
+        self._rec_timer = QTimer()
+        self._rec_timer.setInterval(50)  # 20fps para VU meter
+        self._rec_timer.timeout.connect(self._update_rec_ui)
+
+        # Timer para parpadeo del botón REC
+        self._blink_timer = QTimer()
+        self._blink_timer.setInterval(500)
+        self._blink_timer.timeout.connect(self._blink_rec)
+        self._blink_state = False
+        self._rec_start_time = None
 
     def toggle(self):
         """Expande o colapsa el mixer."""
@@ -274,3 +353,90 @@ class MixerWidget(QWidget):
     def cleanup_monitor(self):
         """Libera recursos del monitor."""
         self.monitor_engine.release()
+
+    def populate_input_devices(self):
+        """Llena el combo de dispositivos de entrada."""
+        self.combo_device_rec.clear()
+        self.combo_device_rec.addItem("(Por defecto)", -1)
+        for dev in self.record_engine.get_input_devices():
+            self.combo_device_rec.addItem(dev['name'], dev['id'])
+
+    def _on_rec_device_changed(self, index):
+        dev_id = self.combo_device_rec.currentData()
+        if dev_id is not None and dev_id >= 0:
+            self.record_engine.set_device(dev_id)
+        else:
+            self.record_engine.set_device(None)
+
+    def _on_rec_gain(self, value: int):
+        self.record_engine.set_gain(value)
+
+    def _on_rec_toggle(self):
+        print(f"DEBUG REC: checked={self.btn_rec.isChecked()}")
+        if self.btn_rec.isChecked():
+            self._start_recording()
+        else:
+            self._stop_recording()
+
+    def _start_recording(self):
+        import os
+        print("DEBUG: entrando a _start_recording")
+        if os.name == 'nt':
+            rec_dir = os.path.join(os.environ.get('APPDATA', '.'), 'RadioPlayer', 'recordings')
+        else:
+            rec_dir = os.path.join(str(Path.home()), '.radio_player', 'recordings')
+        try:
+            print(f"DEBUG: device_id={self.record_engine._device_id}, rec_dir={rec_dir}")
+            filepath = self.record_engine.start(rec_dir)
+            print(f"DEBUG: filepath={filepath}")
+            if not filepath:
+                print("DEBUG: filepath es None, cancelando")
+                self.btn_rec.setChecked(False)
+                return
+            self.rec_file_label.setText(Path(filepath).name)
+            from datetime import datetime
+            self._rec_start_time = datetime.now()
+            self._rec_timer.start()
+            self._blink_timer.start()
+            print("DEBUG: grabación iniciada OK")
+        except Exception as e:
+            print(f"Error al grabar: {e}")
+            import traceback
+            traceback.print_exc()
+            self.record_engine.is_recording = False  # reset por si quedó trabado
+            self.btn_rec.setChecked(False)
+            self.rec_file_label.setText(f"Error: {e}")
+
+    def _stop_recording(self):
+        self.record_engine.stop()
+        self._rec_timer.stop()
+        self._blink_timer.stop()
+        self._blink_state = False
+        self.btn_rec.setStyleSheet("")
+        self.vu_meter.set_level(0)
+        self._rec_start_time = None
+
+    def _update_rec_ui(self):
+        # Actualizar VU meter
+        level = self.record_engine.get_peak_level()
+        self.vu_meter.set_level(level)
+        # Actualizar tiempo
+        if self._rec_start_time:
+            from datetime import datetime
+            elapsed = datetime.now() - self._rec_start_time
+            total_secs = int(elapsed.total_seconds())
+            h = total_secs // 3600
+            m = (total_secs % 3600) // 60
+            s = total_secs % 60
+            self.rec_time_label.setText(f"{h:02d}:{m:02d}:{s:02d}")
+
+    def _blink_rec(self):
+        self._blink_state = not self._blink_state
+        if self._blink_state:
+            self.btn_rec.setStyleSheet("background-color: #cc0000; border-radius: 20px; color: white;")
+        else:
+            self.btn_rec.setStyleSheet("background-color: #660000; border-radius: 20px; color: white;")
+
+    def cleanup_record(self):
+        """Libera recursos de grabación."""
+        self.record_engine.release()

@@ -56,7 +56,7 @@ class DeckWidget(QWidget):
         # Titulo del track
         self.title_label = QLabel("Sin archivo cargado")
         self.title_label.setObjectName("title_label")
-        self.title_label.setFont(QFont("Segoe UI", 14, QFont.Weight.Bold))
+        self.title_label.setFont(QFont("Segoe UI", 10, QFont.Weight.Bold))
         self.title_label.setWordWrap(False)
         layout.addWidget(self.title_label)
 
@@ -64,19 +64,19 @@ class DeckWidget(QWidget):
         time_layout = QHBoxLayout()
         self.time_elapsed = QLabel("00:00")
         self.time_elapsed.setObjectName("time_elapsed")
-        self.time_elapsed.setFont(QFont("Consolas", 20, QFont.Weight.Bold))
+        self.time_elapsed.setFont(QFont("Consolas", 14, QFont.Weight.Bold))
 
         self.time_separator = QLabel(" / ")
         self.time_separator.setObjectName("time_separator")
-        self.time_separator.setFont(QFont("Consolas", 14))
+        self.time_separator.setFont(QFont("Consolas", 10))
 
         self.time_total = QLabel("00:00")
         self.time_total.setObjectName("time_total")
-        self.time_total.setFont(QFont("Consolas", 14))
+        self.time_total.setFont(QFont("Consolas", 10))
 
         self.time_remaining = QLabel("-00:00")
         self.time_remaining.setObjectName("time_remaining")
-        self.time_remaining.setFont(QFont("Consolas", 14))
+        self.time_remaining.setFont(QFont("Consolas", 10))
         self.time_remaining.setAlignment(Qt.AlignmentFlag.AlignRight)
 
         time_layout.addWidget(self.time_elapsed)
@@ -139,7 +139,7 @@ class DeckWidget(QWidget):
         self.btn_single.setFixedSize(40, 38)
 
         for btn in [self.btn_play, self.btn_stop, self.btn_next, self.btn_repeat, self.btn_single]:
-            btn.setFont(QFont("Segoe UI", 11))
+            btn.setFont(QFont("Segoe UI", 9))
             controls.addWidget(btn)
 
         

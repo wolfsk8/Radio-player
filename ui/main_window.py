@@ -290,9 +290,12 @@ class MainWindow(QMainWindow):
         settings.setValue("device/deck_b_name", self.mixer.combo_device_b.currentText())
         settings.setValue("device/monitor_name", self.mixer.combo_device_monitor.currentText())
         settings.setValue("mixer/monitor", self.mixer.monitor_strip.get_value())
+        settings.setValue("device/rec_name", self.mixer.combo_device_rec.currentText())
+        settings.setValue("mixer/rec_gain", self.mixer.rec_strip.get_value())
         
         self.deck_a.cleanup()
         self.deck_b.cleanup()
+        self.mixer.cleanup_record()
         self.mixer.cleanup_monitor()
         event.accept()
 
@@ -366,6 +369,14 @@ class MainWindow(QMainWindow):
         if dev_b:
             self.deck_b.engine.set_audio_output(dev_b)
 
+        # Restaurar grabación
+        name_rec = settings.value("device/rec_name", "(Por defecto)")
+        idx_rec = self.mixer.combo_device_rec.findText(name_rec)
+        if idx_rec >= 0:
+            self.mixer.combo_device_rec.setCurrentIndex(idx_rec)
+        rec_gain = settings.value("mixer/rec_gain", 80, type=int)
+        self.mixer.rec_strip.set_value(rec_gain)
+
     def _refresh_and_restore(self):
         """Refresca dispositivos y luego restaura toda la configuración."""
         # Bloquear señales de combos ANTES de llenarlos
@@ -374,6 +385,8 @@ class MainWindow(QMainWindow):
         self.mixer.combo_device_monitor.blockSignals(True)
         # Primero llenar los combos
         self._refresh_devices()
+
+        self.mixer.populate_input_devices()
         # Desbloquear para que _restore_settings los maneje
         self.mixer.combo_device_a.blockSignals(False)
         self.mixer.combo_device_b.blockSignals(False)
