@@ -23,7 +23,7 @@ jobs:
 
       - name: Instalar dependencias Python
         run: |
-          pip install pyinstaller PyQt6 python-vlc mutagen
+          pip install pyinstaller PyQt6 python-vlc mutagen sounddevice soundfile numpy
 
       - name: Descargar VLC (portable zip)
         run: |

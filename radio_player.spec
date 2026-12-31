@@ -80,6 +80,7 @@ a = Analysis(
         "sounddevice",
         "soundfile",
         "_sounddevice_data",
+        "numpy",
     ],
     hookspath=[],
     hooksconfig={},
