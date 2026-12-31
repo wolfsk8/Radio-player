@@ -81,6 +81,10 @@ class RecordEngine:
             callback=self._audio_callback,
         )
 
+        self.is_recording = True
+        self._stream.start()
+        return self.current_file
+
     def stop(self) -> str:
         if not self.is_recording:
             return None

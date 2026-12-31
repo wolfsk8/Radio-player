@@ -67,6 +67,11 @@ class BrowserWidget(QWidget):
         self.btn_add_folder.clicked.connect(self._add_bookmark)
         header.addWidget(self.btn_add_folder)
 
+        self.btn_remove_folder = QPushButton("- Quitar")
+        self.btn_remove_folder.setToolTip("Quitar carpeta seleccionada de favoritos")
+        self.btn_remove_folder.clicked.connect(self._remove_bookmark)
+        header.addWidget(self.btn_remove_folder)
+
         # Botones para enviar a cada deck
         self.btn_to_a = QPushButton("> Deck A")
         self.btn_to_a.setObjectName("btn_to_deck_a")
@@ -90,6 +95,8 @@ class BrowserWidget(QWidget):
         self.bookmark_list.setObjectName("bookmark_list")
         self.bookmark_list.setMaximumHeight(500)
         self.bookmark_list.itemClicked.connect(self._on_bookmark_click)
+        self.bookmark_list.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+        self.bookmark_list.customContextMenuRequested.connect(self._bookmark_context_menu)
         self._refresh_bookmark_list()
         splitter.addWidget(self.bookmark_list)
 
@@ -202,6 +209,30 @@ class BrowserWidget(QWidget):
             root_path = str(Path.home())
             self.tree_view.setRootIndex(self.fs_model.index(root_path))
             self.path_label.setText(root_path)
+
+    def _remove_bookmark(self):
+        """Quita la carpeta seleccionada de favoritos."""
+        row = self.bookmark_list.currentRow()
+        if 0 <= row < len(self.bookmarks):
+            self.bookmarks.pop(row)
+            self._save_bookmarks()
+            self._refresh_bookmark_list()
+
+    def _bookmark_context_menu(self, pos):
+        """Menú contextual para carpetas favoritas."""
+        item = self.bookmark_list.itemAt(pos)
+        if not item:
+            return
+        from PyQt6.QtWidgets import QMenu
+        menu = QMenu(self)
+        action_remove = menu.addAction("Quitar de favoritos")
+        action = menu.exec(self.bookmark_list.mapToGlobal(pos))
+        if action == action_remove:
+            row = self.bookmark_list.row(item)
+            if 0 <= row < len(self.bookmarks):
+                self.bookmarks.pop(row)
+                self._save_bookmarks()
+                self._refresh_bookmark_list()
 
     def _save_bookmarks(self):
         os.makedirs(os.path.dirname(BOOKMARKS_FILE), exist_ok=True)

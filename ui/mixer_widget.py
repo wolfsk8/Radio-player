@@ -10,6 +10,7 @@ from PyQt6.QtGui import QFont
 from core.audio_engine import AudioEngine
 from core.record_engine import RecordEngine
 from ui.vu_meter import VUMeter
+import os
 from pathlib import Path
 
 
@@ -372,25 +373,19 @@ class MixerWidget(QWidget):
         self.record_engine.set_gain(value)
 
     def _on_rec_toggle(self):
-        print(f"DEBUG REC: checked={self.btn_rec.isChecked()}")
         if self.btn_rec.isChecked():
             self._start_recording()
         else:
             self._stop_recording()
 
     def _start_recording(self):
-        import os
-        print("DEBUG: entrando a _start_recording")
         if os.name == 'nt':
             rec_dir = os.path.join(os.environ.get('APPDATA', '.'), 'RadioPlayer', 'recordings')
         else:
             rec_dir = os.path.join(str(Path.home()), '.radio_player', 'recordings')
         try:
-            print(f"DEBUG: device_id={self.record_engine._device_id}, rec_dir={rec_dir}")
             filepath = self.record_engine.start(rec_dir)
-            print(f"DEBUG: filepath={filepath}")
             if not filepath:
-                print("DEBUG: filepath es None, cancelando")
                 self.btn_rec.setChecked(False)
                 return
             self.rec_file_label.setText(Path(filepath).name)
@@ -398,23 +393,36 @@ class MixerWidget(QWidget):
             self._rec_start_time = datetime.now()
             self._rec_timer.start()
             self._blink_timer.start()
-            print("DEBUG: grabación iniciada OK")
         except Exception as e:
             print(f"Error al grabar: {e}")
-            import traceback
-            traceback.print_exc()
-            self.record_engine.is_recording = False  # reset por si quedó trabado
+            self.record_engine.is_recording = False
             self.btn_rec.setChecked(False)
             self.rec_file_label.setText(f"Error: {e}")
 
     def _stop_recording(self):
-        self.record_engine.stop()
+        filepath = self.record_engine.stop()
         self._rec_timer.stop()
         self._blink_timer.stop()
         self._blink_state = False
         self.btn_rec.setStyleSheet("")
         self.vu_meter.set_level(0)
         self._rec_start_time = None
+        self.rec_time_label.setText("00:00:00")
+
+        if filepath and os.path.exists(filepath):
+            from PyQt6.QtWidgets import QFileDialog
+            dest, _ = QFileDialog.getSaveFileName(
+                self,
+                "Guardar grabación como",
+                filepath,
+                "Audio WAV (*.wav)"
+            )
+            if dest and dest != filepath:
+                import shutil
+                shutil.move(filepath, dest)
+                self.rec_file_label.setText(Path(dest).name)
+            elif not dest:
+                self.rec_file_label.setText(f"Guardado: {Path(filepath).name}")
 
     def _update_rec_ui(self):
         # Actualizar VU meter
