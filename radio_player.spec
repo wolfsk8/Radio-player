@@ -101,7 +101,7 @@ exe = EXE(
     strip=False,
     upx=True,
     console=False,  # Sin consola (app de escritorio)
-    icon="assets/icon_256.png",  # Icono de la aplicacion
+    icon="assets/icon.ico",  # Icono de la aplicacion
 )
 
 coll = COLLECT(
