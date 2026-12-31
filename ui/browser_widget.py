@@ -26,6 +26,50 @@ def _get_data_dir():
 
 BOOKMARKS_FILE = os.path.join(_get_data_dir(), "bookmarks.json")
 
+from PyQt6.QtCore import QIdentityProxyModel, QModelIndex
+
+
+class DurationProxyModel(QIdentityProxyModel):
+    """Reemplaza la columna Size (1) con la duración del audio."""
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self._cache: dict[str, str] = {}
+
+    def headerData(self, section, orientation, role=Qt.ItemDataRole.DisplayRole):
+        if section == 1 and orientation == Qt.Orientation.Horizontal and role == Qt.ItemDataRole.DisplayRole:
+            return "Duración"
+        return super().headerData(section, orientation, role)
+
+    def data(self, index, role=Qt.ItemDataRole.DisplayRole):
+        if index.column() == 1 and role == Qt.ItemDataRole.DisplayRole:
+            source_index = self.mapToSource(index)
+            fs_model = self.sourceModel()
+            # Solo archivos, no carpetas
+            name_index = fs_model.index(source_index.row(), 0, source_index.parent())
+            path = fs_model.filePath(name_index)
+            if fs_model.isDir(name_index):
+                return ""
+            return self._get_duration(path)
+        return super().data(index, role)
+
+    def _get_duration(self, path: str) -> str:
+        if path in self._cache:
+            return self._cache[path]
+        try:
+            from mutagen import File as MutagenFile
+            audio = MutagenFile(path)
+            if audio and audio.info and hasattr(audio.info, 'length'):
+                secs = int(audio.info.length)
+                m, s = divmod(secs, 60)
+                h, m = divmod(m, 60)
+                result = f"{h}:{m:02d}:{s:02d}" if h else f"{m}:{s:02d}"
+            else:
+                result = "--:--"
+        except Exception:
+            result = "--:--"
+        self._cache[path] = result
+        return result
 
 class BrowserWidget(QWidget):
     """Explorador de archivos con carpetas favoritas y navegacion."""
@@ -51,35 +95,35 @@ class BrowserWidget(QWidget):
         header = QHBoxLayout()
         title = QLabel("EXPLORADOR")
         title.setObjectName("browser_title")
-        title.setFont(QFont("Segoe UI", 8, QFont.Weight.Bold))
+        title.setFont(QFont("Segoe UI", 6, QFont.Weight.Bold))
         header.addWidget(title)
         header.addStretch()
 
         # Boton retroceder un nivel
-        self.btn_back = QPushButton("\u25C0 Atrás")
+        self.btn_back = QPushButton("◀")
         self.btn_back.setToolTip("Subir un nivel de carpeta")
         self.btn_back.clicked.connect(self._go_up)
         header.addWidget(self.btn_back)
 
         # Boton agregar carpeta favorita
-        self.btn_add_folder = QPushButton("+ Carpeta")
+        self.btn_add_folder = QPushButton("+")
         self.btn_add_folder.setToolTip("Agregar carpeta favorita")
         self.btn_add_folder.clicked.connect(self._add_bookmark)
         header.addWidget(self.btn_add_folder)
 
-        self.btn_remove_folder = QPushButton("- Quitar")
+        self.btn_remove_folder = QPushButton("−")
         self.btn_remove_folder.setToolTip("Quitar carpeta seleccionada de favoritos")
         self.btn_remove_folder.clicked.connect(self._remove_bookmark)
         header.addWidget(self.btn_remove_folder)
 
         # Botones para enviar a cada deck
-        self.btn_to_a = QPushButton("> Deck A")
+        self.btn_to_a = QPushButton("▶A")
         self.btn_to_a.setObjectName("btn_to_deck_a")
         self.btn_to_a.setToolTip("Enviar seleccionados a playlist Deck A")
         self.btn_to_a.clicked.connect(lambda: self._send_to_deck('a'))
         header.addWidget(self.btn_to_a)
 
-        self.btn_to_b = QPushButton("> Deck B")
+        self.btn_to_b = QPushButton("▶B")
         self.btn_to_b.setObjectName("btn_to_deck_b")
         self.btn_to_b.setToolTip("Enviar seleccionados a playlist Deck B")
         self.btn_to_b.clicked.connect(lambda: self._send_to_deck('b'))
@@ -109,15 +153,20 @@ class BrowserWidget(QWidget):
         self.fs_model.setNameFilterDisables(False)
 
         self.tree_view = QTreeView()
-        self.tree_view.setModel(self.fs_model)
-        self.tree_view.setFont(QFont("Segoe UI", 8))
-        self.tree_view.setRootIndex(self.fs_model.index(str(Path.home())))
+        self._proxy = DurationProxyModel(self)
+        self._proxy.setSourceModel(self.fs_model)
+        self.tree_view.setModel(self._proxy)
+        self.tree_view.setFont(QFont("Segoe UI", 6))
+        self.tree_view.setRootIndex(self._proxy.mapFromSource(self.fs_model.index(str(Path.home()))))
         self.tree_view.setDragEnabled(True)
         # Mostrar solo nombre y tamano
         self.tree_view.hideColumn(2)  # Tipo
         self.tree_view.hideColumn(3)  # Fecha
-        self.tree_view.setColumnWidth(0, 350)
+        self.tree_view.header().setStretchLastSection(False)
+        self.tree_view.header().setSectionResizeMode(0, self.tree_view.header().ResizeMode.Stretch)
+        self.tree_view.setColumnWidth(1, 70)
         self.tree_view.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
+        self.tree_view.setIndentation(0)
         self.tree_view.doubleClicked.connect(self._on_file_double_click)
         splitter.addWidget(self.tree_view)
 
@@ -148,14 +197,15 @@ class BrowserWidget(QWidget):
         idx = self.bookmark_list.row(item)
         if 0 <= idx < len(self.bookmarks):
             path = self.bookmarks[idx]["path"]
-            index = self.fs_model.index(path)
+            index = self._proxy.mapFromSource(self.fs_model.index(path))
             self.tree_view.setRootIndex(index)
             self.path_label.setText(path)
 
     def _on_file_double_click(self, index):
         """Doble clic en archivo o carpeta."""
-        path = self.fs_model.filePath(index)
-        if self.fs_model.isDir(index):
+        source_index = self._proxy.mapToSource(index)
+        path = self.fs_model.filePath(source_index)
+        if self.fs_model.isDir(source_index):
             self.tree_view.setRootIndex(index)
             self.path_label.setText(path)
         else:
@@ -168,8 +218,9 @@ class BrowserWidget(QWidget):
         seen = set()
         for idx in indexes:
             if idx.column() == 0:
-                path = self.fs_model.filePath(idx)
-                if not self.fs_model.isDir(idx) and path not in seen:
+                source_idx = self._proxy.mapToSource(idx)
+                path = self.fs_model.filePath(source_idx)
+                if not self.fs_model.isDir(source_idx) and path not in seen:
                     files.append(path)
                     seen.add(path)
         return files
@@ -207,7 +258,7 @@ class BrowserWidget(QWidget):
         else:
             # Ir a la raiz del sistema
             root_path = str(Path.home())
-            self.tree_view.setRootIndex(self.fs_model.index(root_path))
+            self.tree_view.setRootIndex(self._proxy.mapFromSource(self.fs_model.index(root_path)))
             self.path_label.setText(root_path)
 
     def _remove_bookmark(self):
