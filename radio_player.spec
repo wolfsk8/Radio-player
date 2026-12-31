@@ -65,6 +65,7 @@ a = Analysis(
     binaries=vlc_binaries + vlc_plugins,
     datas=[
         ("ui/styles/*.qss", "ui/styles"),
+        ("assets/icon.png", "assets"),
         ("version.py", "."),
     ] + sd_data,
     hiddenimports=[
@@ -100,7 +101,7 @@ exe = EXE(
     strip=False,
     upx=True,
     console=False,  # Sin consola (app de escritorio)
-    icon=None,      # Puedes poner icon="icon.ico" si tienes icono
+    icon="assets/icon_256.png",  # Icono de la aplicacion
 )
 
 coll = COLLECT(
