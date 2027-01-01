@@ -116,11 +116,21 @@ class AudioEngine:
 
     def set_audio_output(self, device_id: str):
         """Cambia el dispositivo de salida de audio."""
-        if device_id:
-            if sys.platform == 'win32':
-                self.player.audio_output_device_set('directsound', device_id)
-            else:
-                self.player.audio_output_device_set(None, device_id)
+        if not device_id:
+            return
+        module = 'directsound' if sys.platform == 'win32' else None
+        self.player.audio_output_device_set(module, device_id)
+        # VLC solo aplica el cambio al reiniciar reproducción
+        state = self.get_state()
+        if state in ('playing', 'paused'):
+            pos = self.player.get_position()
+            vol = self.player.audio_get_volume()
+            self.player.stop()
+            self.player.audio_output_device_set(module, device_id)
+            self.player.play()
+            self.player.audio_set_volume(vol)
+            if pos > 0.0:
+                self.player.set_position(pos)
 
     def get_audio_devices(self) -> list:
         """Lista dispositivos de salida disponibles."""

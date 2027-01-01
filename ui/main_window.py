@@ -207,7 +207,7 @@ class MainWindow(QMainWindow):
                 self.deck_a.load_track(path, auto_play=auto_play)
                 self._apply_mixer_volume('a')
                 if auto_play:
-                    QTimer.singleShot(200, lambda: self._apply_mixer_volume('a'))
+                    QTimer.singleShot(200, lambda: self._apply_device_and_volume('a'))
                 self.status.showMessage(f"Deck A: {Path(path).stem}")
         else:
             path = self.playlist_b.get_next_track()
@@ -215,7 +215,7 @@ class MainWindow(QMainWindow):
                 self.deck_b.load_track(path, auto_play=auto_play)
                 self._apply_mixer_volume('b')
                 if auto_play:
-                    QTimer.singleShot(200, lambda: self._apply_mixer_volume('b'))
+                    QTimer.singleShot(200, lambda: self._apply_device_and_volume('b'))
                 self.status.showMessage(f"Deck B: {Path(path).stem}")
 
     def _add_files_to_a(self, files: list[str]):
